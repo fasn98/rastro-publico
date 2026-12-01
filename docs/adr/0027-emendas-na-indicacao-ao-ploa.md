@@ -1,7 +1,8 @@
 # ADR-0027: Emendas na fase de indicação ao PLOA (apresentada → aprovada → empenhada → paga)
 
 - **Status:** Aceito em 26/11/2026, por Fabio
-- **Data:** 2026-11-26 (proposto e aceito no mesmo dia)
+- **Data:** 2026-11-26 (proposto e aceito no mesmo dia); atualizado em 01/12/2026 com a
+  resposta da CMO
 - **Autor:** sessão principal
 - **Decisor:** Fabio
 
@@ -166,13 +167,16 @@ Proposta, para aprovação:
     de ninguém.
 - O ponto fraco é que as listas JSON e o HTML do resultado não têm documentação e podem mudar
   de formato. O portão também barra a fase se não conseguir ler o total anunciado.
-- **Nenhum código de coleta antes da resposta da CMO** (decisão do Fabio, 26/11/2026). O
-  Fabio pergunta à CMO, pelo canal oficial de contato:
+- **Nenhum código de coleta antes da resposta da CMO** (decisão do Fabio, 26/11/2026;
+  substituída pelo plano de 01/12/2026, abaixo, que permite implementar e testar a leitura).
+  O Fabio pergunta à CMO, pelo canal oficial de contato:
   - se existe arquivo de dados abertos com todas as emendas ao PLOA;
   - qual é a licença de reuso.
 
   A resposta volta ao Fabio, e a coleta só começa com a licença de reuso confirmada por ele.
   Se existir esse arquivo, ele substitui a leitura por autor.
+- A resposta da CMO, de 01/12/2026, e o plano que o Fabio decidiu a partir dela estão na
+  seção "Resposta da CMO e plano".
 
 ## Decisão
 
@@ -192,9 +196,40 @@ Aceita pelo Fabio em 26/11/2026:
 
 A publicação continua dependendo de aprovação própria.
 
+## Resposta da CMO e plano (01/12/2026)
+
+**Resposta da CMO** (01/12/2026), recebida pelo Fabio pelo canal oficial:
+
+- não há arquivo de dados abertos com todas as emendas ao PLOA;
+- a fonte pública é a pesquisa de emendas da Câmara, atualizada ao fim de cada ciclo;
+- a Consultoria de Orçamento e Fiscalização Financeira da Câmara (Conof) está construindo
+  uma base para disponibilizar em CSV no futuro, ainda sem data;
+- a licença de reuso não foi respondida. O Fabio perguntou de novo.
+
+**Plano** (decisão do Fabio, 01/12/2026). Ele substitui o item 4 da decisão de 26/11/2026,
+que proibia código de coleta antes da resposta:
+
+1. **Fonte preferida:** o CSV da Conof, quando for publicado. Ele substitui a leitura da
+   pesquisa por autor.
+2. **Até lá:** a leitura da pesquisa de emendas da Câmara pode ser implementada e testada,
+   com as regras da seção "Coleta". **Nada é publicado** antes de duas condições:
+   - a resposta da CMO sobre o reuso;
+   - o parecer jurídico.
+
+   Enquanto as duas condições não forem cumpridas:
+   - a coleta não roda em produção (Replit nem Actions). Assim, nenhuma resposta entra no
+     arquivo bruto servido por `/api/bruto/{sha256}`;
+   - os testes rodam com respostas reais gravadas, como no resto do projeto (ADR-0015);
+   - a entrada dessas respostas gravadas no repositório, como fixtures, depende de decisão
+     própria do Fabio, porque o repositório é público.
+3. **Verificação mensal:** uma vez por mês, a página de emendas da LOA no Congresso é lida
+   (só leitura) para ver se o CSV da Conof saiu. Se saiu, o caso volta ao Fabio, com a URL e o
+   formato do arquivo, antes de qualquer mudança de código.
+
 ## Fora do escopo
 
 - Nada é publicado: nenhuma tela nova, nenhuma exportação, nenhuma trava ligada.
 - O RJ continua fora do site até ser liberado (`RASTRO_POL_UFS_LIBERADAS`, T-016). O teste
   com o senador do RJ foi só de leitura, em memória.
-- Sem código e sem migração neste ADR.
+- Sem código e sem migração neste ADR. O código da leitura, quando vier, entra em PR próprio,
+  sem publicação (plano acima, item 2).
