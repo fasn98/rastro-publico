@@ -226,10 +226,30 @@ que proibia código de coleta antes da resposta:
    (só leitura) para ver se o CSV da Conof saiu. Se saiu, o caso volta ao Fabio, com a URL e o
    formato do arquivo, antes de qualquer mudança de código.
 
+## Leitura e testes até a resposta sobre o reuso (decisão do Fabio, 01/12/2026)
+
+A leitura está em `backend/src/rastro/politicos/cmo.py`. Ela é só em memória: sem banco,
+sem arquivo bruto e sem disco. A pausa mínima entre requisições (`PAUSA_MINIMA`) não pode
+ser desligada pela configuração, e o cliente é genérico, sem e-mail. A leitura não está
+ligada à CLI nem à coleta agendada.
+
+1. **Fixtures da pesquisa:** nenhuma entra no repositório até a CMO responder sobre o reuso.
+2. **Testes de rede:** `tests/test_cmo_rede.py` lê a pesquisa ao vivo, só em memória. Esses
+   testes ficam fora do CI padrão e rodam só com `RASTRO_TESTES_REDE=1` (marca `rede`).
+3. **Arquivo local para desenvolver:** só no scratchpad ou numa pasta do `.gitignore`, e
+   nunca entra num commit.
+4. **Testes do CI:** usam só uma estrutura sintética mínima da página (`tests/test_cmo.py`),
+   sem nenhum dado real de emenda, e o teste diz que é estrutura, não dado. É uma exceção
+   aprovada pelo Fabio à regra de usar só respostas reais nos testes, válida até a resposta
+   sobre o reuso.
+5. **Depois da confirmação do reuso:** a estrutura sintética dá lugar a fixtures reais com
+   `FONTE.md` (URL, data e SHA-256), em PR próprio.
+
+Nada é publicado.
+
 ## Fora do escopo
 
 - Nada é publicado: nenhuma tela nova, nenhuma exportação, nenhuma trava ligada.
 - O RJ continua fora do site até ser liberado (`RASTRO_POL_UFS_LIBERADAS`, T-016). O teste
   com o senador do RJ foi só de leitura, em memória.
-- Sem código e sem migração neste ADR. O código da leitura, quando vier, entra em PR próprio,
-  sem publicação (plano acima, item 2).
+- Sem migração. O único código é a leitura em memória descrita acima, sem publicação.
