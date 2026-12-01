@@ -167,8 +167,9 @@ Proposta, para aprovação:
     de ninguém.
 - O ponto fraco é que as listas JSON e o HTML do resultado não têm documentação e podem mudar
   de formato. O portão também barra a fase se não conseguir ler o total anunciado.
-- **Nenhum código de coleta antes da resposta da CMO** (decisão do Fabio, 26/11/2026). O
-  Fabio pergunta à CMO, pelo canal oficial de contato:
+- **Nenhum código de coleta antes da resposta da CMO** (decisão do Fabio, 26/11/2026;
+  substituída pelo plano de 01/12/2026, abaixo, que permite implementar e testar a leitura).
+  O Fabio pergunta à CMO, pelo canal oficial de contato:
   - se existe arquivo de dados abertos com todas as emendas ao PLOA;
   - qual é a licença de reuso.
 
@@ -214,6 +215,13 @@ que proibia código de coleta antes da resposta:
    com as regras da seção "Coleta". **Nada é publicado** antes de duas condições:
    - a resposta da CMO sobre o reuso;
    - o parecer jurídico.
+
+   Enquanto as duas condições não forem cumpridas:
+   - a coleta não roda em produção (Replit nem Actions). Assim, nenhuma resposta entra no
+     arquivo bruto servido por `/api/bruto/{sha256}`;
+   - os testes rodam com respostas reais gravadas, como no resto do projeto (ADR-0015);
+   - a entrada dessas respostas gravadas no repositório, como fixtures, depende de decisão
+     própria do Fabio, porque o repositório é público.
 3. **Verificação mensal:** uma vez por mês, a página de emendas da LOA no Congresso é lida
    (só leitura) para ver se o CSV da Conof saiu. Se saiu, o caso volta ao Fabio, com a URL e o
    formato do arquivo, antes de qualquer mudança de código.
