@@ -37,6 +37,9 @@ packages = ["src/rastro"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "rede: lê uma fonte ao vivo; fora do CI padrão, só com RASTRO_TESTES_REDE=1",
+]
 
 [tool.ruff]
 line-length = 100
