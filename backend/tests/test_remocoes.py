@@ -325,26 +325,46 @@ def test_publicacao_mostra_o_resumo_mesmo_quando_passa(exportado, remoto, capsys
     ) in capsys.readouterr().out
 
 
+TSE_08_12 = FIXTURES / "tse_20261208" / "tse_consulta_cand_2024_SP_jau.csv"
+
+
 def test_saidas_de_jau_aprovadas_em_08_12():
+    """As duas saídas aprovadas em 08/12/2026 conferidas contra o arquivo real do TSE
+    (recorte de Jaú, `fixtures/tse_20261208/FONTE.md`)."""
+    with open(TSE_08_12, encoding="utf-8") as f:
+        linhas = list(csv.DictReader(f, delimiter=";"))
+    situacao = {r["SQ_CANDIDATO"]: r["DS_SIT_TOT_TURNO"] for r in linhas}
+    eleitos = {
+        e["SQ_CANDIDATO"]
+        for _, _, es, _, _ in tse.selecionar_eleitos(linhas, tse.CARGOS[2024])
+        for e in es
+    }
     aprovadas = remocoes.carregar()
-    for chave, nome, situacao in [
-        (("tse", "250001903239"), "WILLIAN OLIVEIRA", '"SUPLENTE"'),
-        (("tse", "250002243398"), "GUTO MACHADO", '"NÃO ELEITO"'),
+    for chave, nome in [
+        (("tse", "250001903239"), "WILLIAN OLIVEIRA"),
+        (("tse", "250002243398"), "GUTO MACHADO"),
     ]:
         e = aprovadas[chave]
+        assert chave[1] not in eleitos  # saem pela regra de sempre
         assert (e["nome"], e["municipio"], e["cargo"]) == (nome, "Jaú/SP", "vereador")
-        assert situacao in e["situacao_no_arquivo"]
+        assert e["situacao_no_arquivo"] == (
+            f'Na eleição de 06/10/2024, a situação passou a ser "{situacao[chave[1]]}". '
+            "A mudança desfaz a de 21/11/2026 na mesma Câmara."
+        )
         assert e["base"] == "site-20261201-135456"
+        assert e["valida_ate"] == date(2026, 12, 15)
         assert str(e["aprovado_em"]) == "2026-12-08" and e["aprovado_por"] == "Fabio"
-    # vale da base em diante, até o prazo curto
+    assert situacao["250001903239"] == "SUPLENTE" and situacao["250002243398"] == "NÃO ELEITO"
+    # a mudança desfaz a de 21/11: os dois que saíram em 21/11 voltam a ser eleitos
+    assert {"250002243197", "250001959675"} <= eleitos
+
+    # vale da base em diante, até o prazo
     k = ("tse", "250001903239")
     saiu = {k: {"nome": "WILLIAN OLIVEIRA", "cargo": "vereador", "local": "Jaú/SP"}}
-    assert not remocoes.comparar(saiu, {}, aprovadas, "site-20261201-135456", date(2026, 12, 9))[
-        "sem_aprovacao"
-    ]
-    assert remocoes.comparar(saiu, {}, aprovadas, "site-20261123-011626", date(2026, 12, 9))[
-        "sem_aprovacao"
-    ]
-    assert remocoes.comparar(saiu, {}, aprovadas, "site-20261201-135456", date(2026, 12, 16))[
-        "sem_aprovacao"
-    ]
+
+    def sem(base, hoje):
+        return remocoes.comparar(saiu, {}, aprovadas, base, hoje)["sem_aprovacao"]
+
+    assert not sem("site-20261201-135456", date(2026, 12, 15))
+    assert sem("site-20261123-011626", date(2026, 12, 9))
+    assert sem("site-20261201-135456", date(2026, 12, 16))
