@@ -39,6 +39,8 @@ BASE = "site-20261108-140446"  # a publicação no ar quando as saídas foram ap
 # 17/11): a base da entrada dele passou a ser essa publicação (Fabio, 22/11/2026)
 BASE_PEDRO = "site-20261122-191517"
 HOJE = date(2026, 11, 23)  # as entradas valem até 06/12/2026
+# saídas aprovadas em 08/12/2026 (arquivo do TSE de 07/12): Willian Oliveira e Guto Machado
+JAU_SAEM_08_12 = {("tse", "250001903239"), ("tse", "250002243398")}
 
 
 def _eleitos_de_21_11() -> dict[int, list[dict]]:
@@ -108,8 +110,10 @@ def test_arquivo_do_tse_de_21_11_da_as_quatro_saidas_e_as_tres_entradas(tmp_path
 def test_lista_aprovada_tem_as_quatro_saidas_de_21_11():
     aprovadas = remocoes.carregar()
     publicados = remocoes.politicos_do_site(PUBLICADO)
-    assert set(aprovadas) == {PAULO_NUNES, PEDRO_SANNINI, *JAU_SAEM}
+    assert set(aprovadas) == {PAULO_NUNES, PEDRO_SANNINI, *JAU_SAEM, *JAU_SAEM_08_12}
     for chave, e in aprovadas.items():
+        if chave in JAU_SAEM_08_12:
+            continue  # entraram em 22/11, depois do recorte publicado de 08/11
         pedro = chave == PEDRO_SANNINI  # base e aprovação atualizadas em 22/11
         assert e["aprovado_por"] == "Fabio"
         assert str(e["aprovado_em"]) == ("2026-11-22" if pedro else "2026-11-21")
@@ -319,3 +323,48 @@ def test_publicacao_mostra_o_resumo_mesmo_quando_passa(exportado, remoto, capsys
         "Dispensa usada: travas de publicação diferentes das da versão no ar (mudança de "
         "propósito); as saídas acima não barram a publicação"
     ) in capsys.readouterr().out
+
+
+TSE_08_12 = FIXTURES / "tse_20261208" / "tse_consulta_cand_2024_SP_jau.csv"
+
+
+def test_saidas_de_jau_aprovadas_em_08_12():
+    """As duas saídas aprovadas em 08/12/2026 conferidas contra o arquivo real do TSE
+    (recorte de Jaú, `fixtures/tse_20261208/FONTE.md`)."""
+    with open(TSE_08_12, encoding="utf-8") as f:
+        linhas = list(csv.DictReader(f, delimiter=";"))
+    situacao = {r["SQ_CANDIDATO"]: r["DS_SIT_TOT_TURNO"] for r in linhas}
+    eleitos = {
+        e["SQ_CANDIDATO"]
+        for _, _, es, _, _ in tse.selecionar_eleitos(linhas, tse.CARGOS[2024])
+        for e in es
+    }
+    aprovadas = remocoes.carregar()
+    for chave, nome in [
+        (("tse", "250001903239"), "WILLIAN OLIVEIRA"),
+        (("tse", "250002243398"), "GUTO MACHADO"),
+    ]:
+        e = aprovadas[chave]
+        assert chave[1] not in eleitos  # saem pela regra de sempre
+        assert (e["nome"], e["municipio"], e["cargo"]) == (nome, "Jaú/SP", "vereador")
+        assert e["situacao_no_arquivo"] == (
+            f'Na eleição de 06/10/2024, a situação passou a ser "{situacao[chave[1]]}". '
+            "A mudança desfaz a de 21/11/2026 na mesma Câmara."
+        )
+        assert e["base"] == "site-20261201-135456"
+        assert e["valida_ate"] == date(2026, 12, 15)
+        assert str(e["aprovado_em"]) == "2026-12-08" and e["aprovado_por"] == "Fabio"
+    assert situacao["250001903239"] == "SUPLENTE" and situacao["250002243398"] == "NÃO ELEITO"
+    # a mudança desfaz a de 21/11: os dois que saíram em 21/11 voltam a ser eleitos
+    assert {"250002243197", "250001959675"} <= eleitos
+
+    # vale da base em diante, até o prazo
+    k = ("tse", "250001903239")
+    saiu = {k: {"nome": "WILLIAN OLIVEIRA", "cargo": "vereador", "local": "Jaú/SP"}}
+
+    def sem(base, hoje):
+        return remocoes.comparar(saiu, {}, aprovadas, base, hoje)["sem_aprovacao"]
+
+    assert not sem("site-20261201-135456", date(2026, 12, 15))
+    assert sem("site-20261123-011626", date(2026, 12, 9))
+    assert sem("site-20261201-135456", date(2026, 12, 16))
