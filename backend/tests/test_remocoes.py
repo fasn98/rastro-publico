@@ -39,6 +39,8 @@ BASE = "site-20261108-140446"  # a publicação no ar quando as saídas foram ap
 # 17/11): a base da entrada dele passou a ser essa publicação (Fabio, 22/11/2026)
 BASE_PEDRO = "site-20261122-191517"
 HOJE = date(2026, 11, 23)  # as entradas valem até 06/12/2026
+# saídas aprovadas em 08/12/2026 (arquivo do TSE de 07/12): Willian Oliveira e Guto Machado
+JAU_SAEM_08_12 = {("tse", "250001903239"), ("tse", "250002243398")}
 
 
 def _eleitos_de_21_11() -> dict[int, list[dict]]:
@@ -108,8 +110,10 @@ def test_arquivo_do_tse_de_21_11_da_as_quatro_saidas_e_as_tres_entradas(tmp_path
 def test_lista_aprovada_tem_as_quatro_saidas_de_21_11():
     aprovadas = remocoes.carregar()
     publicados = remocoes.politicos_do_site(PUBLICADO)
-    assert set(aprovadas) == {PAULO_NUNES, PEDRO_SANNINI, *JAU_SAEM}
+    assert set(aprovadas) == {PAULO_NUNES, PEDRO_SANNINI, *JAU_SAEM, *JAU_SAEM_08_12}
     for chave, e in aprovadas.items():
+        if chave in JAU_SAEM_08_12:
+            continue  # entraram em 22/11, depois do recorte publicado de 08/11
         pedro = chave == PEDRO_SANNINI  # base e aprovação atualizadas em 22/11
         assert e["aprovado_por"] == "Fabio"
         assert str(e["aprovado_em"]) == ("2026-11-22" if pedro else "2026-11-21")
@@ -319,3 +323,28 @@ def test_publicacao_mostra_o_resumo_mesmo_quando_passa(exportado, remoto, capsys
         "Dispensa usada: travas de publicação diferentes das da versão no ar (mudança de "
         "propósito); as saídas acima não barram a publicação"
     ) in capsys.readouterr().out
+
+
+def test_saidas_de_jau_aprovadas_em_08_12():
+    aprovadas = remocoes.carregar()
+    for chave, nome, situacao in [
+        (("tse", "250001903239"), "WILLIAN OLIVEIRA", '"SUPLENTE"'),
+        (("tse", "250002243398"), "GUTO MACHADO", '"NÃO ELEITO"'),
+    ]:
+        e = aprovadas[chave]
+        assert (e["nome"], e["municipio"], e["cargo"]) == (nome, "Jaú/SP", "vereador")
+        assert situacao in e["situacao_no_arquivo"]
+        assert e["base"] == "site-20261201-135456"
+        assert str(e["aprovado_em"]) == "2026-12-08" and e["aprovado_por"] == "Fabio"
+    # vale da base em diante, até o prazo curto
+    k = ("tse", "250001903239")
+    saiu = {k: {"nome": "WILLIAN OLIVEIRA", "cargo": "vereador", "local": "Jaú/SP"}}
+    assert not remocoes.comparar(saiu, {}, aprovadas, "site-20261201-135456", date(2026, 12, 9))[
+        "sem_aprovacao"
+    ]
+    assert remocoes.comparar(saiu, {}, aprovadas, "site-20261123-011626", date(2026, 12, 9))[
+        "sem_aprovacao"
+    ]
+    assert remocoes.comparar(saiu, {}, aprovadas, "site-20261201-135456", date(2026, 12, 16))[
+        "sem_aprovacao"
+    ]

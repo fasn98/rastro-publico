@@ -69,3 +69,37 @@ base = "site-20261122-191517"
 valida_ate = 2026-12-06
 aprovado_em = 2026-11-22
 aprovado_por = "Fabio"
+
+# Saídas aprovadas pelo Fabio em 08/12/2026, na mesma Câmara de Jaú: o arquivo do TSE de
+# 07/12/2026 desfaz a mudança de 21/11 (Dani Rodrigueiro e Marcos Brasil Despachante voltam a
+# "ELEITO POR MÉDIA"). O arquivo de 08/12/2026 traz as mesmas situações. A base limita a
+# aprovação à publicação site-20261201-135456 em diante; valida_ate é obrigatório no formato
+# da lista (ADR-0026) e fica curto, para a aprovação valer só nas próximas publicações.
+
+[[remocao]]
+fonte = "tse"
+id_fonte = "250001903239"
+nome = "WILLIAN OLIVEIRA"
+cargo = "vereador"
+municipio = "Jaú/SP"
+cod_ibge = 3525300
+situacao_no_arquivo = "Na eleição de 06/10/2024, a situação passou a ser \"SUPLENTE\". A mudança desfaz a de 21/11/2026 na mesma Câmara."
+arquivo_fonte = "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip (DT_GERACAO 07/12/2026; Last-Modified Mon, 07 Dec 2026 09:54:03 GMT)"
+base = "site-20261201-135456"
+valida_ate = 2026-12-15
+aprovado_em = 2026-12-08
+aprovado_por = "Fabio"
+
+[[remocao]]
+fonte = "tse"
+id_fonte = "250002243398"
+nome = "GUTO MACHADO"
+cargo = "vereador"
+municipio = "Jaú/SP"
+cod_ibge = 3525300
+situacao_no_arquivo = "Na eleição de 06/10/2024, a situação passou a ser \"NÃO ELEITO\". A mudança desfaz a de 21/11/2026 na mesma Câmara."
+arquivo_fonte = "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip (DT_GERACAO 07/12/2026; Last-Modified Mon, 07 Dec 2026 09:54:03 GMT)"
+base = "site-20261201-135456"
+valida_ate = 2026-12-15
+aprovado_em = 2026-12-08
+aprovado_por = "Fabio"
